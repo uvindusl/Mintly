@@ -14,7 +14,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.uvindu.budgettracker.ui.theme.ExpenseRed
+import com.uvindu.budgettracker.ui.theme.IncomeGreen
 
 @Composable
 fun BalanceSummaryCard(
@@ -41,11 +44,11 @@ fun BalanceSummaryCard(
             ) {
                 Column{
                     Text(text = "Income", style = MaterialTheme.typography.labelSmall)
-                    Text(text = "+$$income", color = Color(0xFF2E7D32))
+                    Text(text = "+$$income", color = IncomeGreen)
                 }
                 Column{
                     Text(text = "Expenses", style = MaterialTheme.typography.labelSmall)
-                    Text(text = "-$$expense", color = Color(0xFFC62828))
+                    Text(text = "-$$expense", color = ExpenseRed)
                 }
             }
         }

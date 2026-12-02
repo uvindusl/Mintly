@@ -26,15 +26,16 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.uvindu.budgettracker.model.sampleTransactions
 import com.uvindu.budgettracker.ui.components.BalanceSummaryCard
 import com.uvindu.budgettracker.ui.components.TransactionItem
+import com.uvindu.budgettracker.ui.components.UserProfileCard
+import com.uvindu.budgettracker.ui.theme.BudgetTrackerTheme
 
-@Preview(showBackground = true)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen() {
+    val MonthlyBudget = 25000.00
 
     Scaffold(
         topBar = {
@@ -59,8 +60,13 @@ fun HomeScreen() {
                 .fillMaxWidth()
                 .padding(innerPadding)
         ) {
+            UserProfileCard(
+                name = "Uvindu",
+                monthlyBudget = MonthlyBudget
+            )
+
             BalanceSummaryCard(
-                balance = 2429.75,
+                balance = MonthlyBudget,
                 income = 2500.00,
                 expense = 70.25
             )
@@ -76,5 +82,13 @@ fun HomeScreen() {
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun HomeScreenPreview() {
+    BudgetTrackerTheme {
+        HomeScreen()
     }
 }

@@ -13,6 +13,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.uvindu.budgettracker.model.Transaction
 import com.uvindu.budgettracker.model.TransactionType
+import com.uvindu.budgettracker.ui.theme.ExpenseRed
+import com.uvindu.budgettracker.ui.theme.IncomeGreen
 
 @Composable
 fun TransactionItem(
@@ -33,9 +35,9 @@ fun TransactionItem(
                     "+$${transaction.amount}",
             color =
                 if (transaction.type == TransactionType.EXPENSE)
-                    Color(0xFFC62828)
+                    ExpenseRed
                 else
-                    Color(0xFF2E7D32)
+                    IncomeGreen
         )
     }
 }
