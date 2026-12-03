@@ -10,7 +10,6 @@ data class UserEntity(
     val email: String,
     val name: String,
     val summary: String,
-    val age: Int,
     val monthlyBudget: Double
 )
 
@@ -20,7 +19,6 @@ fun UserEntity.toModel(): User {
         email = email,
         name = name,
         summary = summary,
-        age = age,
         monthlyBudget = monthlyBudget
     )
 }
@@ -31,7 +29,6 @@ fun User.toEntity(): UserEntity {
         email = email,
         name = name,
         summary = summary,
-        age = age,
         monthlyBudget = monthlyBudget
     )
 }
