@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.uvindu.budgettracker.data.AppDatabase
 import com.uvindu.budgettracker.data.TransactionEntity
+import com.uvindu.budgettracker.data.UserEntity
 import com.uvindu.budgettracker.data.toEntity
 import com.uvindu.budgettracker.data.toModel
 import com.uvindu.budgettracker.model.Transaction
@@ -12,47 +13,68 @@ import com.uvindu.budgettracker.model.TransactionType
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class BudgetUiState(
-    val userName: String = "Uvindu",
-    val monthlyBudget: Double = 25000.00,
+    val isLoading: Boolean = true,
+    val isProfileSetup: Boolean = false,
+    val userName: String = "",
+    val monthlyBudget: Double = 0.00,
     val transactions: List<Transaction> = emptyList(),
-    val totalIncome: Double = 0.0,
-    val totalExpense: Double = 0.0,
-    val totalBalance: Double = 0.0,
-    val remindingBudget: Double = 25000.00
+    val totalIncome: Double = 0.00,
+    val totalExpense: Double = 0.00,
+    val totalBalance: Double = 0.00,
 )
 class BudgetViewModel(application: Application) : AndroidViewModel(application) {
-    private val dao = AppDatabase.getDatabase(application).transactionDao()
+    private val db = AppDatabase.getDatabase(application)
+    private val transactionDao = db.transactionDao()
+    private val userDao = db.userDao()
 
-    private val monthlyBudget = 25000.00
+    val uiState: StateFlow<BudgetUiState> = combine(
+        transactionDao.getAllTransaction(),
+        userDao.getUserDetails()
+    ) { entities, user ->
+        val transactions = entities.map { it.toModel() }
+        val income = transactions
+            .filter { it.type == TransactionType.INCOME }
+            .sumOf { it.amount }
+        val expense = transactions
+            .filter { it.type == TransactionType.EXPENSE }
+            .sumOf { it.amount }
+        val budget = user?.monthlyBudget ?: 0.0
 
-    val uiState: StateFlow<BudgetUiState> = dao.getAllTransaction()
-        .map { entities ->
-            val transaction = entities.map {it.toModel()}
-            val income = transaction
-                .filter { it.type == TransactionType.INCOME }
-                .sumOf { it.amount }
-            val expense = transaction
-                .filter {it.type == TransactionType.EXPENSE }
-                .sumOf { it.amount }
+        BudgetUiState(
+            isLoading = false,
+            isProfileSetup = user != null,
+            userName = user?.name ?: "",
+            monthlyBudget = budget,
+            transactions = transactions,
+            totalIncome = income,
+            totalExpense = expense,
+            totalBalance = budget + income - expense,
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = BudgetUiState()
+    )
 
-            BudgetUiState(
-                transactions = transaction,
-                totalIncome = income,
-                totalExpense = expense,
-                totalBalance = income - expense,
-                remindingBudget = monthlyBudget - (income - expense)
+    fun saveUserProfile(name: String, email: String, monthlyBudget: Double) {
+        if (name.isBlank() || email.isBlank() || monthlyBudget <= 0.0) return
+
+        viewModelScope.launch {
+            userDao.insert(
+                UserEntity(
+                    email = email.trim(),
+                    name = name.trim(),
+                    summary = "",
+                    monthlyBudget = monthlyBudget
+                )
             )
         }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = BudgetUiState()
-        )
+    }
 
     fun addTransaction(
         title: String,
@@ -63,7 +85,7 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
     ) {
       if (title.isBlank() || amount <= 0.0) return
         viewModelScope.launch {
-            dao.insert(
+            transactionDao.insert(
                 TransactionEntity(
                     title = title.trim(),
                     amount = amount,
@@ -77,7 +99,7 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
 
     fun deleteTransaction(transaction: Transaction) {
         viewModelScope.launch {
-            dao.delete(transaction.toEntity())
+            transactionDao.delete(transaction.toEntity())
         }
     }
 }

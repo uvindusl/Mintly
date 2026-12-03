@@ -28,6 +28,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uvindu.budgettracker.model.sampleTransactions
 import com.uvindu.budgettracker.ui.components.AddTransactionDialog
 import com.uvindu.budgettracker.ui.components.BalanceSummaryCard
+import com.uvindu.budgettracker.ui.components.ProfileSetupDialog
 import com.uvindu.budgettracker.ui.components.TransactionItem
 import com.uvindu.budgettracker.ui.components.UserProfileCard
 import com.uvindu.budgettracker.ui.theme.BudgetTrackerTheme
@@ -55,6 +56,15 @@ fun HomeScreen(viewModel: BudgetViewModel = viewModel()) {
                     category = "General",
                     date = java.time.LocalDate.now().toString()
                 )
+            }
+        )
+    }
+
+    if (!uiState.isLoading && !uiState.isProfileSetup) {
+        ProfileSetupDialog(
+            onDismiss = { /* Leave empty if profile setup is required on first launch */ },
+            onConfirm = { name, email, monthlyBudget ->
+                viewModel.saveUserProfile(name, email, monthlyBudget)
             }
         )
     }

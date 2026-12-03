@@ -87,13 +87,3 @@ fun ProfileSetupDialog(
     )
 }
 
-@Preview(showBackground = true)
-@Composable
-fun ProfileSetupDialogPreview() {
-    BudgetTrackerTheme {
-        ProfileSetupDialog(
-            onDismiss = {},
-            onConfirm = { _, _, _ -> }
-        )
-    }
-}
