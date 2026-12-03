@@ -17,18 +17,54 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uvindu.budgettracker.model.sampleTransactions
+import com.uvindu.budgettracker.ui.components.AddTransactionDialog
 import com.uvindu.budgettracker.ui.components.BalanceSummaryCard
 import com.uvindu.budgettracker.ui.components.TransactionItem
 import com.uvindu.budgettracker.ui.components.UserProfileCard
 import com.uvindu.budgettracker.ui.theme.BudgetTrackerTheme
+import com.uvindu.budgettracker.viewModel.BudgetUiState
+import com.uvindu.budgettracker.viewModel.BudgetViewModel
 
+@Composable
+fun HomeScreen(viewModel: BudgetViewModel = viewModel()) {
+    val uiState by viewModel.uiState.collectAsState()
+    var showAddDialog by remember { mutableStateOf(false) }
+
+    HomeContent(
+        uiState = uiState,
+        onAddClick = { showAddDialog = true}
+    )
+
+    if (showAddDialog){
+        AddTransactionDialog(
+            onDismiss = { showAddDialog = false },
+            onConfirm = { title, amount, type ->
+                viewModel.addTransaction(
+                    title = title,
+                    amount = amount,
+                    type = type,
+                    category = "General",
+                    date = java.time.LocalDate.now().toString()
+                )
+            }
+        )
+    }
+}
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen() {
-    val MonthlyBudget = 25000.00
+fun HomeContent(
+    uiState: BudgetUiState,
+    onAddClick: () -> Unit
+    ) {
 
     Scaffold(
         topBar = {
@@ -43,7 +79,7 @@ fun HomeScreen() {
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = {}) {
+            FloatingActionButton(onClick = onAddClick) {
                 Icon( imageVector = Icons.Default.Add, contentDescription = "Add transaction")
             }
         }
@@ -54,20 +90,20 @@ fun HomeScreen() {
                 .padding(innerPadding)
         ) {
             UserProfileCard(
-                name = "Uvindu",
-                monthlyBudget = MonthlyBudget
+                name = uiState.userName,
+                monthlyBudget = uiState.monthlyBudget
             )
 
             BalanceSummaryCard(
-                balance = MonthlyBudget,
-                income = 2500.00,
-                expense = 70.25
+                balance = uiState.totalBalance,
+                income = uiState.totalIncome,
+                expense = uiState.totalExpense
             )
 
             LazyColumn(
                 modifier = Modifier.fillMaxWidth()
             ) {
-                items(sampleTransactions, key = {
+                items(uiState.transactions, key = {
                     it.id }) {
                     transaction ->
                     TransactionItem(transaction = transaction)
@@ -82,6 +118,14 @@ fun HomeScreen() {
 @Composable
 fun HomeScreenPreview() {
     BudgetTrackerTheme {
-        HomeScreen()
+        HomeContent(
+            uiState = BudgetUiState(
+                transactions = sampleTransactions,
+                totalIncome = 2500.0,
+                totalExpense = 70.25,
+                totalBalance = 2429.75
+            ),
+            onAddClick = {}
+        )
     }
 }
