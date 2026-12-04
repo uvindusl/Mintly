@@ -12,7 +12,7 @@ data class TransactionEntity(
     val title: String,
     val amount: Double,
     val type: TransactionType,
-    val category: String,
+    val note: String,
     val date: String
 )
 
@@ -23,7 +23,7 @@ fun TransactionEntity.toModel(): Transaction {
         title = title,
         amount = amount,
         type = type,
-        category = category,
+        note = note,
         date = date
     )
 }
@@ -35,7 +35,7 @@ fun Transaction.toEntity(): TransactionEntity {
         title = title,
         amount = amount,
         type = type,
-        category = category,
+        note = note,
         date = date
     )
 }

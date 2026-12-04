@@ -5,7 +5,7 @@ data class Transaction(
     val title: String,
     val amount: Double,
     val type: TransactionType,
-    val category: String,
+    val note: String,
     val date: String
 )
 

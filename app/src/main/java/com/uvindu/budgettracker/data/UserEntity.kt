@@ -1,5 +1,6 @@
 package com.uvindu.budgettracker.data
 
+import androidx.compose.runtime.currentRecomposeScope
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.uvindu.budgettracker.model.User
@@ -10,7 +11,8 @@ data class UserEntity(
     val email: String,
     val name: String,
     val summary: String,
-    val monthlyBudget: Double
+    val monthlyBudget: Double,
+    val currency: String
 )
 
 // database entity -> UI model
@@ -19,7 +21,8 @@ fun UserEntity.toModel(): User {
         email = email,
         name = name,
         summary = summary,
-        monthlyBudget = monthlyBudget
+        monthlyBudget = monthlyBudget,
+        currency = currency
     )
 }
 
@@ -29,6 +32,7 @@ fun User.toEntity(): UserEntity {
         email = email,
         name = name,
         summary = summary,
-        monthlyBudget = monthlyBudget
+        monthlyBudget = monthlyBudget,
+        currency = currency
     )
 }
