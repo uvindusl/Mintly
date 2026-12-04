@@ -44,7 +44,7 @@ private val LightColorScheme = lightColorScheme(
 @Composable
 fun BudgetTrackerTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false, // Disabled so your custom palette is always used
+    dynamicColor: Boolean = true, // Follows the phone's wallpaper palette on Android 12+
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {

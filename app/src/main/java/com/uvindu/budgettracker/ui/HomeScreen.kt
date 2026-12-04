@@ -29,22 +29,27 @@ import com.uvindu.budgettracker.model.Transaction
 import com.uvindu.budgettracker.model.sampleTransactions
 import com.uvindu.budgettracker.ui.components.AddTransactionDialog
 import com.uvindu.budgettracker.ui.components.BalanceSummaryCard
+import com.uvindu.budgettracker.ui.components.BottomBar
 import com.uvindu.budgettracker.ui.components.ProfileSetupDialog
 import com.uvindu.budgettracker.ui.components.TransactionItem
 import com.uvindu.budgettracker.ui.components.UserProfileCard
 import com.uvindu.budgettracker.ui.theme.BudgetTrackerTheme
 import com.uvindu.budgettracker.viewModel.BudgetUiState
 import com.uvindu.budgettracker.viewModel.BudgetViewModel
+import java.time.LocalDate
 
 @Composable
 fun HomeScreen(viewModel: BudgetViewModel = viewModel()) {
     val uiState by viewModel.uiState.collectAsState()
     var showAddDialog by remember { mutableStateOf(false) }
+    var selectedTab by remember { mutableStateOf(0) }
 
     HomeContent(
         uiState = uiState,
         onAddClick = { showAddDialog = true },
-        onDeleteClick = { id -> viewModel.deleteTransaction(id) }
+        onDeleteClick = { id -> viewModel.deleteTransaction(id) },
+        selectedTab = selectedTab,
+        onTabSelected = { selectedTab = it },
     )
 
     if (showAddDialog){
@@ -56,7 +61,7 @@ fun HomeScreen(viewModel: BudgetViewModel = viewModel()) {
                     amount = amount,
                     type = type,
                     category = "General",
-                    date = java.time.LocalDate.now().toString()
+                    date = LocalDate.now().toString()
                 )
             }
         )
@@ -74,6 +79,8 @@ fun HomeScreen(viewModel: BudgetViewModel = viewModel()) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeContent(
+    selectedTab: Int,
+    onTabSelected: (Int) -> Unit,
     uiState: BudgetUiState,
     onAddClick: () -> Unit,
     onDeleteClick: (Int) -> Unit
@@ -87,7 +94,7 @@ fun HomeContent(
                     titleContentColor = MaterialTheme.colorScheme.primary,
                 ),
                 title = {
-                    Text("Budget Tracker")
+                    Text("Mintly")
                 }
             )
         },
@@ -95,38 +102,61 @@ fun HomeContent(
             FloatingActionButton(onClick = onAddClick) {
                 Icon( imageVector = Icons.Default.Add, contentDescription = "Add transaction")
             }
+        },
+        bottomBar = {
+            BottomBar(
+                selectedTab = selectedTab,
+                onTabSelected = onTabSelected
+            )
         }
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(innerPadding)
-        ) {
-            UserProfileCard(
-                name = uiState.userName,
-                monthlyBudget = uiState.monthlyBudget
-            )
-
-            BalanceSummaryCard(
-                balance = uiState.totalBalance,
-                income = uiState.totalIncome,
-                expense = uiState.totalExpense
-            )
-
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                items(uiState.transactions, key = {
-                    it.id }) {
-                    transaction ->
-                    TransactionItem(
-                        transaction = transaction,
-                        onClick = { onDeleteClick(transaction.id) }
+        when (selectedTab) {
+            0 -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(innerPadding)
+                ) {
+                    UserProfileCard(
+                        name = uiState.userName,
+                        monthlyBudget = uiState.monthlyBudget
                     )
-                    HorizontalDivider()
+
+                    BalanceSummaryCard(
+                        balance = uiState.totalBalance,
+                        income = uiState.totalIncome,
+                        expense = uiState.totalExpense
+                    )
+
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        items(uiState.transactions, key = {
+                            it.id }) {
+                                transaction ->
+                            TransactionItem(
+                                transaction = transaction,
+                                onClick = { onDeleteClick(transaction.id) }
+                            )
+                            HorizontalDivider()
+                        }
+                    }
+                }
+            }
+            1 -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(innerPadding)
+                ) {
+                    UserProfileCard(
+                        name = uiState.userName,
+                        monthlyBudget = uiState.monthlyBudget
+                    )
                 }
             }
         }
+
     }
 }
 
@@ -142,7 +172,9 @@ fun HomeScreenPreview() {
                 totalBalance = 2429.75
             ),
             onAddClick = {},
-            onDeleteClick = {}
+            onDeleteClick = {},
+            selectedTab = 0,
+            onTabSelected = {},
         )
     }
 }
