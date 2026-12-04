@@ -60,7 +60,7 @@ fun HomeScreen(viewModel: BudgetViewModel = viewModel()) {
                     title = title,
                     amount = amount,
                     type = type,
-                    category = "General",
+                    note = "General",
                     date = LocalDate.now().toString()
                 )
             }
@@ -70,8 +70,8 @@ fun HomeScreen(viewModel: BudgetViewModel = viewModel()) {
     if (!uiState.isLoading && !uiState.isProfileSetup) {
         ProfileSetupDialog(
             onDismiss = { /* Leave empty if profile setup is required on first launch */ },
-            onConfirm = { name, email, monthlyBudget ->
-                viewModel.saveUserProfile(name, email, monthlyBudget)
+            onConfirm = { name, email, monthlyBudget, currency ->
+                viewModel.saveUserProfile(name, email, monthlyBudget, currency)
             }
         )
     }

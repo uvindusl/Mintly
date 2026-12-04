@@ -64,7 +64,7 @@ fun TransactionItem(
                 fontWeight = FontWeight.Medium
             )
             Text(
-                text = "${transaction.category} • ${transaction.date}",
+                text = "${transaction.note} • ${transaction.date}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

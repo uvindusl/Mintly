@@ -61,7 +61,7 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
         initialValue = BudgetUiState()
     )
 
-    fun saveUserProfile(name: String, email: String, monthlyBudget: Double) {
+    fun saveUserProfile(name: String, email: String, monthlyBudget: Double, currency: String) {
         if (name.isBlank() || email.isBlank() || monthlyBudget <= 0.0) return
 
         viewModelScope.launch {
@@ -70,7 +70,8 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
                     email = email.trim(),
                     name = name.trim(),
                     summary = "",
-                    monthlyBudget = monthlyBudget
+                    monthlyBudget = monthlyBudget,
+                    currency = currency
                 )
             )
         }
@@ -80,7 +81,7 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
         title: String,
         amount: Double,
         type: TransactionType,
-        category: String,
+        note: String,
         date: String
     ) {
       if (title.isBlank() || amount <= 0.0) return
@@ -90,7 +91,7 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
                     title = title.trim(),
                     amount = amount,
                     type = type,
-                    category = category,
+                    note = note,
                     date = date
                 )
             )
