@@ -6,13 +6,11 @@ import androidx.lifecycle.viewModelScope
 import com.uvindu.budgettracker.data.AppDatabase
 import com.uvindu.budgettracker.data.TransactionEntity
 import com.uvindu.budgettracker.data.UserEntity
-import com.uvindu.budgettracker.data.toEntity
 import com.uvindu.budgettracker.data.toModel
 import com.uvindu.budgettracker.model.Transaction
 import com.uvindu.budgettracker.model.TransactionType
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -26,6 +24,7 @@ data class BudgetUiState(
     val totalIncome: Double = 0.00,
     val totalExpense: Double = 0.00,
     val totalBalance: Double = 0.00,
+    val currency: String = ""
 )
 class BudgetViewModel(application: Application) : AndroidViewModel(application) {
     private val db = AppDatabase.getDatabase(application)
@@ -44,12 +43,14 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
             .filter { it.type == TransactionType.EXPENSE }
             .sumOf { it.amount }
         val budget = user?.monthlyBudget ?: 0.0
+        val currency = user?.currency ?: "$"
 
         BudgetUiState(
             isLoading = false,
             isProfileSetup = user != null,
             userName = user?.name ?: "",
             monthlyBudget = budget,
+            currency = currency,
             transactions = transactions,
             totalIncome = income,
             totalExpense = expense,

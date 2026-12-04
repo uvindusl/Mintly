@@ -29,6 +29,7 @@ fun BalanceSummaryCard(
     balance: Double,
     income: Double,
     expense: Double,
+    currency: String,
     monthlyBudget: Double = 0.0
 ) {
     Card(
@@ -48,8 +49,9 @@ fun BalanceSummaryCard(
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
             )
             Spacer(modifier = Modifier.height(4.dp))
+
             Text(
-                text = String.format(Locale.US, "$%.2f", balance),
+                text = String.format(Locale.US, "%S %.2f", currency, balance),
                 style = MaterialTheme.typography.headlineMedium
             )
 
@@ -67,7 +69,7 @@ fun BalanceSummaryCard(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = String.format(Locale.US, "Spent $%.2f of $%.2f budget", expense, monthlyBudget),
+                    text = String.format(Locale.US, "Spent %s %.2f of %s %.2f budget", currency, expense, currency, monthlyBudget),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
                 )
@@ -85,8 +87,9 @@ fun BalanceSummaryCard(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
                     )
+
                     Text(
-                        text = String.format(Locale.US, "+$%.2f", income),
+                        text = String.format(Locale.US, "%S +%.2f", currency, income),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = IncomeGreen
@@ -98,8 +101,9 @@ fun BalanceSummaryCard(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
                     )
+
                     Text(
-                        text = String.format(Locale.US, "-$%.2f", expense),
+                        text = String.format(Locale.US,"%S -%.2f", currency, expense),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = ExpenseRed
@@ -118,7 +122,8 @@ fun BalanceSummaryCardPreview() {
             balance = 2429.75,
             income = 2500.00,
             expense = 70.25,
-            monthlyBudget = 1000.00
+            monthlyBudget = 1000.00,
+            currency = "LKR"
         )
     }
 }

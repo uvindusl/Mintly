@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.uvindu.budgettracker.model.Transaction
 import com.uvindu.budgettracker.model.sampleTransactions
 import com.uvindu.budgettracker.ui.components.AddTransactionDialog
 import com.uvindu.budgettracker.ui.components.BalanceSummaryCard
@@ -74,12 +73,12 @@ fun HomeScreen(viewModel: BudgetViewModel = viewModel()) {
             if (showAddDialog) {
                 AddTransactionDialog(
                     onDismiss = { showAddDialog = false },
-                    onConfirm = { title, amount, type ->
+                    onConfirm = { title, amount, type, note ->
                         viewModel.addTransaction(
                             title = title,
                             amount = amount,
                             type = type,
-                            note = "General",
+                            note = note,
                             date = LocalDate.now().toString()
                         )
                     }
@@ -134,7 +133,8 @@ fun HomeContent(
                         balance = uiState.totalBalance,
                         income = uiState.totalIncome,
                         expense = uiState.totalExpense,
-                        monthlyBudget = uiState.monthlyBudget
+                        monthlyBudget = uiState.monthlyBudget,
+                        currency = uiState.currency
                     )
 
                     Text(

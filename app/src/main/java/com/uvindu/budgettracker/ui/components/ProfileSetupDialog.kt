@@ -1,6 +1,5 @@
 package com.uvindu.budgettracker.ui.components
 
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -10,10 +9,15 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -42,6 +46,9 @@ fun ProfileSetupDialog(
     var currency by remember { mutableStateOf("") }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
+    val parsedBudget = monthlyBudget.toDoubleOrNull()
+    val canSave = name.isNotBlank() && email.isNotBlank() && parsedBudget != null && parsedBudget > 0.0
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState
@@ -55,17 +62,24 @@ fun ProfileSetupDialog(
                 .imePadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = "Setup Profile",
-                style = MaterialTheme.typography.titleLarge
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "Setup Profile",
+                    style = MaterialTheme.typography.titleLarge
+                )
+                Text(
+                    text = "Personalize Mintly with your name and monthly budget.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = {
-                    Text("How can we call you")
-                },
+                label = { Text("Your Name") },
+                leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
+                shape = RoundedCornerShape(14.dp),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -73,9 +87,9 @@ fun ProfileSetupDialog(
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = {
-                    Text("Enter Your Email")
-                },
+                label = { Text("Email") },
+                leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
+                shape = RoundedCornerShape(14.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
@@ -84,9 +98,8 @@ fun ProfileSetupDialog(
             OutlinedTextField(
                 value = currency,
                 onValueChange = { currency = it },
-                label = {
-                    Text("Enter Your local currency")
-                },
+                label = { Text("Currency (e.g. USD, LKR)") },
+                shape = RoundedCornerShape(14.dp),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -98,30 +111,35 @@ fun ProfileSetupDialog(
                         monthlyBudget = input
                     }
                 },
-                label = {
-                    Text("Enter Your Monthly Budget")
-                },
+                label = { Text("Monthly Budget") },
+                prefix = { Text(if (currency.isBlank()) "$" else "${currency.uppercase()} ") },
+                shape = RoundedCornerShape(14.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
 
+            Spacer(modifier = Modifier.height(4.dp))
+
             Button(
                 onClick = {
-                    val budget = monthlyBudget.toDoubleOrNull()
-                    if (name.isNotBlank() && email.isNotBlank() && budget != null && budget > 0.0) {
+                    if (canSave && parsedBudget != null) {
                         onConfirm(
                             name.trim(),
                             email.trim(),
-                            budget,
-                            currency.trim().ifBlank { "USD" }
+                            parsedBudget,
+                            currency.trim().uppercase().ifBlank { "USD" }
                         )
                         onDismiss()
                     }
                 },
-                modifier = Modifier.fillMaxWidth()
+                enabled = canSave,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
             ) {
-                Text("Save")
+                Text("Save Profile")
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -129,3 +147,13 @@ fun ProfileSetupDialog(
     }
 }
 
+@Preview(showBackground = true)
+@Composable
+fun ProfileSetupDialogPreview() {
+    BudgetTrackerTheme {
+        ProfileSetupDialog(
+            onDismiss = {},
+            onConfirm = { _, _, _, _ -> }
+        )
+    }
+}
