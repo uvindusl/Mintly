@@ -15,12 +15,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.uvindu.budgettracker.ui.theme.BudgetTrackerTheme
+import java.util.Currency
 import java.util.Locale
 
 @Composable
 fun UserProfileCard(
     name: String,
-    monthlyBudget: Double
+    monthlyBudget: Double,
+    currency: String
 ) {
     Card(
         shape = RoundedCornerShape(20.dp),
@@ -38,7 +40,7 @@ fun UserProfileCard(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = String.format(Locale.US, "Monthly Budget: $%.2f", monthlyBudget),
+                text = String.format(Locale.US, "Monthly Budget: %S %.2f", currency, monthlyBudget),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -52,7 +54,8 @@ fun UserProfileCardPreview() {
     BudgetTrackerTheme {
         UserProfileCard(
             name = "Uvindu",
-            monthlyBudget = 25000.0
+            monthlyBudget = 25000.0,
+            currency = "$"
         )
     }
 }

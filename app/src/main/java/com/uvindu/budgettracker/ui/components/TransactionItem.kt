@@ -31,7 +31,8 @@ import java.util.Locale
 @Composable
 fun TransactionItem(
     transaction: Transaction,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    currency: String
 ) {
     val isExpense = transaction.type == TransactionType.EXPENSE
     val accentColor = if (isExpense) ExpenseRed else IncomeGreen
@@ -71,7 +72,7 @@ fun TransactionItem(
         }
 
         Text(
-            text = String.format(Locale.US, if (isExpense) "-$%.2f" else "+$%.2f", transaction.amount),
+            text = String.format(Locale.US, if (isExpense) "-%S %.2f" else "+%S %.2f", currency, transaction.amount),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = accentColor

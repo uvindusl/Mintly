@@ -45,7 +45,8 @@ import com.uvindu.budgettracker.ui.theme.BudgetTrackerTheme
 @Composable
 fun AddTransactionDialog(
     onDismiss: () -> Unit,
-    onConfirm: (title: String, amount: Double, type: TransactionType, note: String) -> Unit
+    onConfirm: (title: String, amount: Double, type: TransactionType, note: String) -> Unit,
+    currency: String
 ) {
     var title by remember { mutableStateOf("") }
     var amountText by remember { mutableStateOf("") }
@@ -121,7 +122,9 @@ fun AddTransactionDialog(
                     }
                 },
                 label = { Text("Amount") },
-                prefix = { Text("$") },
+                prefix = { Text(
+                    text = currency
+                ) },
                 shape = RoundedCornerShape(14.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
@@ -178,7 +181,8 @@ fun AddTransactionDialogPreview() {
     BudgetTrackerTheme {
         AddTransactionDialog(
             onDismiss = {},
-            onConfirm = { _, _, _, _ -> }
+            onConfirm = { _, _, _, _ -> },
+            currency = "$"
         )
     }
 }

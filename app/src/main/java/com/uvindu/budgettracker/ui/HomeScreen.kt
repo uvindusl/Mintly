@@ -81,7 +81,8 @@ fun HomeScreen(viewModel: BudgetViewModel = viewModel()) {
                             note = note,
                             date = LocalDate.now().toString()
                         )
-                    }
+                    },
+                    currency = uiState.currency
                 )
             }
         }
@@ -151,7 +152,8 @@ fun HomeContent(
                                 transaction ->
                             TransactionItem(
                                 transaction = transaction,
-                                onClick = { onDeleteClick(transaction.id) }
+                                onClick = { onDeleteClick(transaction.id) },
+                                currency = uiState.currency
                             )
                             HorizontalDivider()
                         }
@@ -166,7 +168,8 @@ fun HomeContent(
                 ) {
                     UserProfileCard(
                         name = uiState.userName,
-                        monthlyBudget = uiState.monthlyBudget
+                        monthlyBudget = uiState.monthlyBudget,
+                        currency = uiState.currency
                     )
                 }
             }
