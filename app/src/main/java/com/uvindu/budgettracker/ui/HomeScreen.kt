@@ -34,6 +34,7 @@ import com.uvindu.budgettracker.ui.components.UserProfileCard
 import com.uvindu.budgettracker.ui.theme.BudgetTrackerTheme
 import com.uvindu.budgettracker.viewModel.BudgetUiState
 import com.uvindu.budgettracker.viewModel.BudgetViewModel
+import java.nio.file.WatchEvent
 import java.time.LocalDate
 
 @Composable
@@ -143,24 +144,16 @@ fun HomeContent(
                                 onClick = { onDeleteClick(transaction.id) },
                                 currency = uiState.currency
                             )
-                            HorizontalDivider()
+                            HorizontalDivider(thickness = 2.dp)
                         }
                     }
                 }
             }
-            1 -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(innerPadding)
-                ) {
-                    UserProfileCard(
-                        name = uiState.userName,
-                        monthlyBudget = uiState.monthlyBudget,
-                        currency = uiState.currency
-                    )
-                }
-            }
+            1 -> ProfileScreen(
+                uiState = uiState,
+                onEditProfile = { },
+                modifier = Modifier.padding(innerPadding)
+            )
         }
 
     }
