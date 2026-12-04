@@ -1,4 +1,8 @@
-# Mintly
+<p align="center">
+  <img src="docs/screenshots/mintly_icon.png" alt="Mintly App Icon" width="96" />
+</p>
+
+<h1 align="center">Mintly</h1>
 
 **Mintly** is a personal budget and expense tracker Android app designed to help you keep track of your daily spending, income, and monthly budget in one clean place.
 
