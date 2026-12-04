@@ -3,14 +3,22 @@ package com.uvindu.budgettracker.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,11 +40,26 @@ fun ProfileSetupDialog(
     var email by remember { mutableStateOf("") }
     var monthlyBudget by remember { mutableStateOf("") }
     var currency by remember { mutableStateOf("") }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
-        onDismissRequest = onDismiss
+        onDismissRequest = onDismiss,
+        sheetState = sheetState
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp)
+                .navigationBarsPadding()
+                .imePadding(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "Setup Profile",
+                style = MaterialTheme.typography.titleLarge
+            )
+
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
@@ -87,72 +110,22 @@ fun ProfileSetupDialog(
                 onClick = {
                     val budget = monthlyBudget.toDoubleOrNull()
                     if (name.isNotBlank() && email.isNotBlank() && budget != null && budget > 0.0) {
-                        onConfirm(name, email, budget, currency)
+                        onConfirm(
+                            name.trim(),
+                            email.trim(),
+                            budget,
+                            currency.trim().ifBlank { "USD" }
+                        )
                         onDismiss()
                     }
-                }
+                },
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Save")
             }
+
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
-
-//    AlertDialog(
-//        onDismissRequest = onDismiss,
-//        title = { Text("Setup Profile") },
-//        text = {
-//            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-//                OutlinedTextField(
-//                    value = name,
-//                    onValueChange = { name = it },
-//                    label = {
-//                        Text("How can we call you")
-//                    },
-//                    singleLine = true,
-//                    modifier = Modifier.fillMaxWidth()
-//                )
-//
-//                OutlinedTextField(
-//                    value = email,
-//                    onValueChange = { email = it },
-//                    label = {
-//                        Text("Enter Your Email")
-//                    },
-//                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-//                    singleLine = true,
-//                    modifier = Modifier.fillMaxWidth()
-//                )
-//
-//                OutlinedTextField(
-//                    value = monthlyBudget,
-//                    onValueChange = { input ->
-//                        if (input.isEmpty() || input.matches(Regex("^\\d*\\.?\\d*$"))) {
-//                            monthlyBudget = input
-//                        }
-//                    },
-//                    label = {
-//                        Text("Enter Your Monthly Budget")
-//                    },
-//                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-//                    singleLine = true,
-//                    modifier = Modifier.fillMaxWidth()
-//                )
-//            }
-//        },
-//        confirmButton = {
-//            Button(
-//                onClick = {
-//                    val budget = monthlyBudget.toDoubleOrNull()
-//                    if (name.isNotBlank() && email.isNotBlank() && budget != null && budget > 0.0) {
-//                        onConfirm(name, email, budget)
-//                        onDismiss()
-//                    }
-//                }
-//            ) {
-//                Text("Save")
-//            }
-//        },
-//    )
-
 
