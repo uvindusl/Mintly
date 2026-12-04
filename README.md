@@ -1,19 +1,18 @@
 # Mintly
 
-A modern personal budget and expense tracker Android app built with **Jetpack Compose**, **Material 3 (Material You)**, and **Room (SQLite)**.
+**Mintly** is a personal budget and expense tracker Android app designed to help you keep track of your daily spending, income, and monthly budget in one clean place.
 
 ![Mintly Poster](docs/screenshots/mintly_poster.png)
 
 ---
 
-## Features
+## What It Does
 
-- **Material You Dynamic Color:** Automatically adapts to your device's wallpaper palette on Android 12+ (with a custom emerald-teal fallback for older versions) and supports Light & Dark mode.
-- **First-Launch Onboarding:** Smooth `SplashScreen` startup leading into a Welcome screen and `ModalBottomSheet` profile setup (name, email, local currency, and monthly budget).
-- **Balance & Budget Overview:** Hero summary card displaying total balance, income, expenses, and a live monthly budget progress indicator.
-- **Income & Expense Tracking:** Add transactions with a segmented Expense/Income selector, title, amount, and note; delete transactions directly from the list.
-- **Floating Pill Navigation Bar:** Animated Material 3 floating pill navigation bar for switching between Home and Profile.
-- **Offline SQLite Persistence:** Powered by Room with `Flow`-based reactive updates and schema migrations (`MIGRATION_1_2`, `MIGRATION_2_3`).
+- **Quick Profile Setup:** Start with a simple welcome flow to set your name, email, preferred currency, and monthly budget limit.
+- **Track Balance & Budget:** View your total balance, total income, total expenses, and a live progress bar showing how much of your monthly budget you've spent.
+- **Add Income & Expenses:** Log new income or expense entries with a title, amount, and optional note, and remove entries anytime.
+- **Saves Offline:** All your profile details and transactions are stored locally on your device so your data stays available whenever you reopen the app.
+- **Adapts to Your Phone:** Automatically matches your phone's Material You wallpaper colors and light/dark theme.
 
 ---
 
@@ -22,58 +21,3 @@ A modern personal budget and expense tracker Android app built with **Jetpack Co
 | Welcome | Setup Profile | Dashboard | New Transaction |
 | :---: | :---: | :---: | :---: |
 | ![Welcome](docs/screenshots/welcome.jpg) | ![Setup Profile](docs/screenshots/setup_profile.jpg) | ![Dashboard](docs/screenshots/home.jpg) | ![New Transaction](docs/screenshots/new_transaction.jpg) |
-
----
-
-## Tech Stack
-
-- **Language:** Kotlin
-- **UI:** Jetpack Compose, Material 3, Custom Typography (`Montserrat` + `Plus Jakarta Sans`)
-- **Architecture:** MVVM (`AndroidViewModel` + `StateFlow` + `combine`)
-- **Database:** Room (SQLite) with KSP & Migrations
-- **Startup:** Android `core-splashscreen` API
-
----
-
-## Project Structure
-
-```text
-app/src/main/java/com/uvindu/budgettracker/
-├── MainActivity.kt
-├── data/
-│   ├── AppDatabase.kt
-│   ├── Migrations.kt
-│   ├── TransactionDao.kt
-│   ├── TransactionEntity.kt
-│   ├── UserDao.kt
-│   └── UserEntity.kt
-├── model/
-│   ├── Transaction.kt
-│   ├── TransactionType.kt
-│   └── User.kt
-├── viewModel/
-│   └── BudgetViewModel.kt
-└── ui/
-    ├── HomeScreen.kt
-    ├── ProfileScreen.kt
-    ├── WelcomeScreen.kt
-    ├── components/
-    │   ├── AddTransactionDialog.kt
-    │   ├── BalanceSummaryCard.kt
-    │   ├── BottomBar.kt
-    │   ├── ProfileSetupDialog.kt
-    │   ├── TransactionItem.kt
-    │   └── UserProfileCard.kt
-    └── theme/
-        ├── Color.kt
-        ├── Theme.kt
-        └── Type.kt
-```
-
----
-
-## Getting Started
-
-1. Clone the repository and open `/home/uvindu/Projects/BudgetTracker` in **Android Studio**.
-2. Let Gradle sync finish.
-3. Run on an Android emulator or physical device (Android 8.0 / API 26+).
