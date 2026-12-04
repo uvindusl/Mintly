@@ -1,8 +1,6 @@
 package com.uvindu.budgettracker.ui
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,7 +8,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -45,23 +42,14 @@ fun HomeScreen(viewModel: BudgetViewModel = viewModel()) {
     var showAddDialog by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableStateOf(0) }
 
-    when {
-        uiState.isLoading -> {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = androidx.compose.ui.Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
-        }
-        !uiState.isProfileSetup -> {
+    if (!uiState.isLoading) {
+        if (!uiState.isProfileSetup) {
             WelcomeScreen(
                 onProfileSaved = { name, email, monthlyBudget, currency ->
                     viewModel.saveUserProfile(name, email, monthlyBudget, currency)
                 }
             )
-        }
-        else -> {
+        } else {
             HomeContent(
                 uiState = uiState,
                 onAddClick = { showAddDialog = true },
