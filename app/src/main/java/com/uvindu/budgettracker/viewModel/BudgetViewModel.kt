@@ -97,9 +97,9 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun deleteTransaction(transaction: Transaction) {
+    fun deleteTransaction(id: Int) {
         viewModelScope.launch {
-            transactionDao.delete(transaction.toEntity())
+            transactionDao.deleteById(id)
         }
     }
 }

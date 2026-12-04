@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uvindu.budgettracker.model.Transaction
 import com.uvindu.budgettracker.model.sampleTransactions
 import com.uvindu.budgettracker.ui.components.AddTransactionDialog
 import com.uvindu.budgettracker.ui.components.BalanceSummaryCard
@@ -42,7 +43,8 @@ fun HomeScreen(viewModel: BudgetViewModel = viewModel()) {
 
     HomeContent(
         uiState = uiState,
-        onAddClick = { showAddDialog = true}
+        onAddClick = { showAddDialog = true },
+        onDeleteClick = { id -> viewModel.deleteTransaction(id) }
     )
 
     if (showAddDialog){
@@ -73,7 +75,8 @@ fun HomeScreen(viewModel: BudgetViewModel = viewModel()) {
 @Composable
 fun HomeContent(
     uiState: BudgetUiState,
-    onAddClick: () -> Unit
+    onAddClick: () -> Unit,
+    onDeleteClick: (Int) -> Unit
     ) {
 
     Scaffold(
@@ -116,7 +119,10 @@ fun HomeContent(
                 items(uiState.transactions, key = {
                     it.id }) {
                     transaction ->
-                    TransactionItem(transaction = transaction)
+                    TransactionItem(
+                        transaction = transaction,
+                        onClick = { onDeleteClick(transaction.id) }
+                    )
                     HorizontalDivider()
                 }
             }
@@ -135,7 +141,8 @@ fun HomeScreenPreview() {
                 totalExpense = 70.25,
                 totalBalance = 2429.75
             ),
-            onAddClick = {}
+            onAddClick = {},
+            onDeleteClick = {}
         )
     }
 }

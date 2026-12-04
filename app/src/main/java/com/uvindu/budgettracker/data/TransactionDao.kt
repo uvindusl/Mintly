@@ -14,6 +14,6 @@ interface TransactionDao {
     @Insert
     suspend fun insert(transaction: TransactionEntity)
 
-    @Delete
-    suspend fun delete(transaction: TransactionEntity)
+    @Query("DELETE FROM transactions WHERE id = :id")
+    suspend fun deleteById(id: Int)
 }
