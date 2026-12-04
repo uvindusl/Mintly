@@ -1,6 +1,8 @@
 package com.uvindu.budgettracker.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -8,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -30,7 +33,6 @@ import com.uvindu.budgettracker.model.sampleTransactions
 import com.uvindu.budgettracker.ui.components.AddTransactionDialog
 import com.uvindu.budgettracker.ui.components.BalanceSummaryCard
 import com.uvindu.budgettracker.ui.components.BottomBar
-import com.uvindu.budgettracker.ui.components.ProfileSetupDialog
 import com.uvindu.budgettracker.ui.components.TransactionItem
 import com.uvindu.budgettracker.ui.components.UserProfileCard
 import com.uvindu.budgettracker.ui.theme.BudgetTrackerTheme
@@ -44,36 +46,46 @@ fun HomeScreen(viewModel: BudgetViewModel = viewModel()) {
     var showAddDialog by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableStateOf(0) }
 
-    HomeContent(
-        uiState = uiState,
-        onAddClick = { showAddDialog = true },
-        onDeleteClick = { id -> viewModel.deleteTransaction(id) },
-        selectedTab = selectedTab,
-        onTabSelected = { selectedTab = it },
-    )
+    when {
+        uiState.isLoading -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = androidx.compose.ui.Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        }
+        !uiState.isProfileSetup -> {
+            WelcomeScreen(
+                onProfileSaved = { name, email, monthlyBudget, currency ->
+                    viewModel.saveUserProfile(name, email, monthlyBudget, currency)
+                }
+            )
+        }
+        else -> {
+            HomeContent(
+                uiState = uiState,
+                onAddClick = { showAddDialog = true },
+                onDeleteClick = { id -> viewModel.deleteTransaction(id) },
+                selectedTab = selectedTab,
+                onTabSelected = { selectedTab = it },
+            )
 
-    if (showAddDialog){
-        AddTransactionDialog(
-            onDismiss = { showAddDialog = false },
-            onConfirm = { title, amount, type ->
-                viewModel.addTransaction(
-                    title = title,
-                    amount = amount,
-                    type = type,
-                    note = "General",
-                    date = LocalDate.now().toString()
+            if (showAddDialog) {
+                AddTransactionDialog(
+                    onDismiss = { showAddDialog = false },
+                    onConfirm = { title, amount, type ->
+                        viewModel.addTransaction(
+                            title = title,
+                            amount = amount,
+                            type = type,
+                            note = "General",
+                            date = LocalDate.now().toString()
+                        )
+                    }
                 )
             }
-        )
-    }
-
-    if (!uiState.isLoading && !uiState.isProfileSetup) {
-        ProfileSetupDialog(
-            onDismiss = { /* Leave empty if profile setup is required on first launch */ },
-            onConfirm = { name, email, monthlyBudget, currency ->
-                viewModel.saveUserProfile(name, email, monthlyBudget, currency)
-            }
-        )
+        }
     }
 }
 @OptIn(ExperimentalMaterial3Api::class)
@@ -118,11 +130,6 @@ fun HomeContent(
                         .fillMaxWidth()
                         .padding(innerPadding)
                 ) {
-                    UserProfileCard(
-                        name = uiState.userName,
-                        monthlyBudget = uiState.monthlyBudget
-                    )
-
                     BalanceSummaryCard(
                         balance = uiState.totalBalance,
                         income = uiState.totalIncome,
