@@ -1,12 +1,10 @@
-<p align="center">
-  <img src="docs/screenshots/mintly_icon.png" alt="Mintly App Icon" width="96" />
-</p>
-
-<h1 align="center">Mintly</h1>
-
 **Mintly** is a personal budget and expense tracker Android app designed to help you keep track of your daily spending, income, and monthly budget in one clean place.
 
-![Mintly Poster](docs/screenshots/mintly_poster.png)
+<div>
+  <img width="49%" alt="Screenshot_20261204_200040_Mintly" src="https://github.com/user-attachments/assets/1eb5842f-890c-47c1-a41d-a27107d483ff" />
+  <img width="49%" alt="Screenshot_20261204_195931_Mintly" src="https://github.com/user-attachments/assets/1277da66-946b-407a-b5b3-a6683cb4fc91" />
+</div>
+
 
 ---
 
@@ -19,9 +17,3 @@
 - **Adapts to Your Phone:** Automatically matches your phone's Material You wallpaper colors and light/dark theme.
 
 ---
-
-## Screenshots
-
-| Welcome | Setup Profile | Dashboard | New Transaction |
-| :---: | :---: | :---: | :---: |
-| ![Welcome](docs/screenshots/welcome.jpg) | ![Setup Profile](docs/screenshots/setup_profile.jpg) | ![Dashboard](docs/screenshots/home.jpg) | ![New Transaction](docs/screenshots/new_transaction.jpg) |
