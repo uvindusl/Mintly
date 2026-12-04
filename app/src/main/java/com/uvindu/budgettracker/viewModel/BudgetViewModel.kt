@@ -44,12 +44,13 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
             .sumOf { it.amount }
         val budget = user?.monthlyBudget ?: 0.0
         val currency = user?.currency ?: "$"
+        val availableBudget = budget + income
 
         BudgetUiState(
             isLoading = false,
             isProfileSetup = user != null,
             userName = user?.name ?: "",
-            monthlyBudget = budget,
+            monthlyBudget = availableBudget,
             currency = currency,
             transactions = transactions,
             totalIncome = income,

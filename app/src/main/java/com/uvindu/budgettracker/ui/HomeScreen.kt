@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.paint
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -88,16 +89,7 @@ fun HomeContent(
     ) {
 
     Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        text = if (selectedTab == 0) "Mintly" else "Profile",
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                }
-            )
-        },
+
         floatingActionButton = {
             if (selectedTab == 0) {
                 FloatingActionButton(onClick = onAddClick) {
@@ -144,7 +136,7 @@ fun HomeContent(
                                 onClick = { onDeleteClick(transaction.id) },
                                 currency = uiState.currency
                             )
-                            HorizontalDivider(thickness = 2.dp)
+                            HorizontalDivider(thickness = 2.dp, modifier = Modifier.padding(20.dp))
                         }
                     }
                 }
