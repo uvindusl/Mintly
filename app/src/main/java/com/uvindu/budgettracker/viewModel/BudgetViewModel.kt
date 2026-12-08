@@ -19,7 +19,10 @@ data class BudgetUiState(
     val isLoading: Boolean = true,
     val isProfileSetup: Boolean = false,
     val userName: String = "",
+    val userEmail: String = "",
+    val userSummary: String = "",
     val monthlyBudget: Double = 0.00,
+    val availableBudget: Double = 0.00,
     val transactions: List<Transaction> = emptyList(),
     val totalIncome: Double = 0.00,
     val totalExpense: Double = 0.00,
@@ -50,7 +53,10 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
             isLoading = false,
             isProfileSetup = user != null,
             userName = user?.name ?: "",
-            monthlyBudget = availableBudget,
+            userEmail = user?.email ?: "",
+            userSummary = user?.summary ?: "",
+            monthlyBudget = budget,
+            availableBudget = availableBudget,
             currency = currency,
             transactions = transactions,
             totalIncome = income,
@@ -63,7 +69,13 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
         initialValue = BudgetUiState()
     )
 
-    fun saveUserProfile(name: String, email: String, monthlyBudget: Double, currency: String) {
+    fun saveUserProfile(
+        name: String,
+        email: String,
+        monthlyBudget: Double,
+        currency: String,
+        summary: String = ""
+    ) {
         if (name.isBlank() || email.isBlank() || monthlyBudget <= 0.0) return
 
         viewModelScope.launch {
@@ -71,7 +83,7 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
                 UserEntity(
                     email = email.trim(),
                     name = name.trim(),
-                    summary = "",
+                    summary = summary.trim(),
                     monthlyBudget = monthlyBudget,
                     currency = currency
                 )

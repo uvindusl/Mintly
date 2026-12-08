@@ -1,10 +1,13 @@
 package com.uvindu.budgettracker.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -20,9 +23,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.paint
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -31,18 +34,16 @@ import com.uvindu.budgettracker.ui.components.AddTransactionDialog
 import com.uvindu.budgettracker.ui.components.BalanceSummaryCard
 import com.uvindu.budgettracker.ui.components.BottomBar
 import com.uvindu.budgettracker.ui.components.TransactionItem
-import com.uvindu.budgettracker.ui.components.UserProfileCard
 import com.uvindu.budgettracker.ui.theme.BudgetTrackerTheme
 import com.uvindu.budgettracker.viewModel.BudgetUiState
 import com.uvindu.budgettracker.viewModel.BudgetViewModel
-import java.nio.file.WatchEvent
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 @Composable
 fun HomeScreen(viewModel: BudgetViewModel = viewModel()) {
     val uiState by viewModel.uiState.collectAsState()
     var showAddDialog by remember { mutableStateOf(false) }
-    var selectedTab by remember { mutableStateOf(0) }
 
     if (!uiState.isLoading) {
         if (!uiState.isProfileSetup) {
@@ -56,8 +57,6 @@ fun HomeScreen(viewModel: BudgetViewModel = viewModel()) {
                 uiState = uiState,
                 onAddClick = { showAddDialog = true },
                 onDeleteClick = { id -> viewModel.deleteTransaction(id) },
-                selectedTab = selectedTab,
-                onTabSelected = { selectedTab = it },
             )
 
             if (showAddDialog) {
@@ -81,17 +80,30 @@ fun HomeScreen(viewModel: BudgetViewModel = viewModel()) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeContent(
-    selectedTab: Int,
-    onTabSelected: (Int) -> Unit,
     uiState: BudgetUiState,
     onAddClick: () -> Unit,
     onDeleteClick: (Int) -> Unit
-    ) {
+) {
+    val pagerState = rememberPagerState(pageCount = { 2 })
+    val coroutineScope = rememberCoroutineScope()
 
     Scaffold(
 
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(
+                        when(pagerState.currentPage) {
+                            1 -> "Profile"
+                            else -> "Mintly"
+                        }
+                    )
+                }
+            )
+        },
+
         floatingActionButton = {
-            if (selectedTab == 0) {
+            if (pagerState.currentPage == 0) {
                 FloatingActionButton(onClick = onAddClick) {
                     Icon(imageVector = Icons.Default.Add, contentDescription = "Add transaction")
                 }
@@ -99,56 +111,66 @@ fun HomeContent(
         },
         bottomBar = {
             BottomBar(
-                selectedTab = selectedTab,
-                onTabSelected = onTabSelected
+                selectedTab = pagerState.currentPage,
+                onTabSelected = { page ->
+                    coroutineScope.launch {
+                        pagerState.animateScrollToPage(page)
+                    }
+                }
             )
         }
     ) { innerPadding ->
-        when (selectedTab) {
-            0 -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(innerPadding)
-                ) {
-                    BalanceSummaryCard(
-                        balance = uiState.totalBalance,
-                        income = uiState.totalIncome,
-                        expense = uiState.totalExpense,
-                        monthlyBudget = uiState.monthlyBudget,
-                        currency = uiState.currency
-                    )
-
-                    Text(
-                        text = "Recent Transactions",
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                    )
-
-                    LazyColumn(
-                        modifier = Modifier.fillMaxWidth()
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) { page ->
+            when (page) {
+                0 -> {
+                    Column(
+                        modifier = Modifier.fillMaxSize()
                     ) {
-                        items(uiState.transactions, key = {
-                            it.id }) {
-                                transaction ->
-                            TransactionItem(
-                                transaction = transaction,
-                                onClick = { onDeleteClick(transaction.id) },
-                                currency = uiState.currency
-                            )
-                            HorizontalDivider(thickness = 2.dp, modifier = Modifier.padding(20.dp))
+                        BalanceSummaryCard(
+                            balance = uiState.totalBalance,
+                            income = uiState.totalIncome,
+                            expense = uiState.totalExpense,
+                            monthlyBudget = uiState.availableBudget,
+                            currency = uiState.currency
+                        )
+
+                        Text(
+                            text = "Recent Transactions",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        )
+
+                        LazyColumn(
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            items(uiState.transactions, key = {
+                                it.id }) {
+                                    transaction ->
+                                TransactionItem(
+                                    transaction = transaction,
+                                    onClick = { onDeleteClick(transaction.id) },
+                                    currency = uiState.currency
+                                )
+                                HorizontalDivider(thickness = 2.dp, modifier = Modifier.padding(20.dp))
+                            }
                         }
                     }
                 }
+                1 -> ProfileScreen(
+                    uiState = uiState,
+                    onEditProfile = { },
+                    modifier = Modifier.fillMaxSize()
+                )
             }
-            1 -> ProfileScreen(
-                uiState = uiState,
-                onEditProfile = { },
-                modifier = Modifier.padding(innerPadding)
-            )
-        }
 
+        }
     }
+
 }
 
 @Preview(showBackground = true)
@@ -164,8 +186,6 @@ fun HomeScreenPreview() {
             ),
             onAddClick = {},
             onDeleteClick = {},
-            selectedTab = 0,
-            onTabSelected = {},
         )
     }
 }

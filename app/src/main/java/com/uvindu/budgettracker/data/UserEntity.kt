@@ -1,6 +1,5 @@
 package com.uvindu.budgettracker.data
 
-import androidx.compose.runtime.currentRecomposeScope
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.uvindu.budgettracker.model.User
