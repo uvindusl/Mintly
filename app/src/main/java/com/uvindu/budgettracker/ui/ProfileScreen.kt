@@ -31,8 +31,11 @@ fun ProfileScreen(
     ) {
         UserProfileCard(
             name = uiState.userName,
+            email = uiState.userEmail,
+            summary = uiState.userSummary,
             monthlyBudget = uiState.monthlyBudget,
             currency = uiState.currency,
+            onEditClick = onEditProfile
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -57,7 +60,10 @@ fun ProfileScreenPreview() {
         ProfileScreen(
             uiState = BudgetUiState(
                 userName = "Uvindu",
-                monthlyBudget = 25000.0
+                userEmail = "uvindu@example.com",
+                userSummary = "Saving for an emergency fund",
+                monthlyBudget = 25000.0,
+                currency = "LKR"
             ),
             onEditProfile = {}
         )
