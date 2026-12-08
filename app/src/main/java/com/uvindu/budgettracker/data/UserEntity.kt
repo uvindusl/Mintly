@@ -7,6 +7,7 @@ import com.uvindu.budgettracker.model.User
 @Entity(tableName = "user")
 data class UserEntity(
     @PrimaryKey(autoGenerate = false)
+    val id: Int = 1,
     val email: String,
     val name: String,
     val summary: String,
@@ -17,6 +18,7 @@ data class UserEntity(
 // database entity -> UI model
 fun UserEntity.toModel(): User {
     return User(
+        id = id,
         email = email,
         name = name,
         summary = summary,
@@ -28,6 +30,7 @@ fun UserEntity.toModel(): User {
 // UI model -> database entity
 fun User.toEntity(): UserEntity {
     return UserEntity(
+        id = id,
         email = email,
         name = name,
         summary = summary,

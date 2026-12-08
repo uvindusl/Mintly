@@ -1,6 +1,7 @@
 package com.uvindu.budgettracker.data
 
 import androidx.room.migration.Migration
+import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 val MIGRATION_1_2 = object : Migration(1,2) {
@@ -65,5 +66,31 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
         )
         db.execSQL("DROP TABLE `transactions`")
         db.execSQL("ALTER TABLE `transactions_new` RENAME TO `transactions`")
+    }
+}
+
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+                CREATE TABLE IF NOT EXISTS `user_new` (
+                    `id` INTEGER NOT NULL,
+                    `email` TEXT NOT NULL,
+                    `name` TEXT NOT NULL,
+                    `summary` TEXT NOT NULL,
+                    `monthlyBudget` REAL NOT NULL,
+                    `currency` TEXT NOT NULL,
+                    PRIMARY KEY(`id`)
+                )
+                """.trimIndent()
+        )
+        db.execSQL(
+            """
+                INSERT INTO `user_new` (`id`, `email`, `name`, `summary`, `monthlyBudget`, `currency`)
+                SELECT 1, `email`, `name`, `summary`, `monthlyBudget`, `currency` FROM `user` LIMIT 1
+                """.trimIndent()
+        )
+        db.execSQL("DROP TABLE `user`")
+        db.execSQL("ALTER TABLE `user_new` RENAME TO `user`")
     }
 }
