@@ -1,9 +1,9 @@
 **Mintly** is a personal budget and expense tracker Android app designed to help you keep track of your daily spending, income, and monthly budget in one clean place.
 
-<div>
+<!-- <div>
   <img width="49%" alt="Screenshot_20261204_200040_Mintly" src="https://github.com/user-attachments/assets/1eb5842f-890c-47c1-a41d-a27107d483ff" />
   <img width="49%" alt="Screenshot_20261204_195931_Mintly" src="https://github.com/user-attachments/assets/1277da66-946b-407a-b5b3-a6683cb4fc91" />
-</div>
+</div> -->
 
 
 ---
